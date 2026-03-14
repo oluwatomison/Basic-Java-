@@ -1,7 +1,44 @@
 package org.example;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+
 class WeatherData {
     // TODO: implement the WeatherData class (see Exercise 2)
+    private String date;
+    private double temperature;
+    private double humidity;
+
+    // Creating the constructor, it is usually the same name as the class
+    public WeatherData(String date, double temperature, double humidity){
+        this.date = date;
+        this.temperature = temperature;
+        this.humidity = humidity;
+    }
+
+    // Setting some getters because the field is private.
+    public String getDate() {
+        return date;
+    }
+
+    public double getTemperature(){
+        return temperature;
+    }
+
+    public double getHumidity(){
+        return humidity;
+    }
+
+    public boolean isHotDay() {
+        return temperature > 30;
+    }
+
+    public boolean isHumidDay() {
+        return temperature > 70;
+    }
+
 }
 
 // This is the main class of our Weather Data Analyzer program
@@ -51,6 +88,11 @@ public class Main {
      */
     public static void basicDataTypesExercise() {
         // TODO: Declare and assign values to variables
+        int dayNumber  = 12;
+        double temperature = 28.5;
+        String weatherDescription = "Sunny";
+
+        System.out.println("dayNumber " + dayNumber + " temperature " + temperature + " weatherDescription " + weatherDescription);
     }
 
     /**
@@ -88,6 +130,12 @@ public class Main {
      */
     public static void createWeatherDataObject() {
         // TODO: Create a WeatherData object and print its values
+        WeatherData weatherData = new WeatherData("2020/10/10", 19, 20.9);
+        String date =  weatherData.getDate();
+        double temp =  weatherData.getTemperature();
+        double humidity = weatherData.getHumidity();
+
+       System.out.println("date " + date + " temp " + temp + " humidity " + humidity);
     }
 
     /**
@@ -103,6 +151,12 @@ public class Main {
      */
     public static void analyzeSingleDayWeather() {
         // TODO: Implement the isHotDay() and isHumidDay() methods in the WeatherData class
+        WeatherData weatherData = new WeatherData("2020/10/10",90, 50);
+        boolean isTodayHot = weatherData.isHotDay();
+        boolean isHumidDay = weatherData.isHumidDay();
+
+        System.out.println("isToday Hot " + isTodayHot + " isHumidDay " + isHumidDay);
+
     }
 
     /**
@@ -117,6 +171,14 @@ public class Main {
      */
     public static void analyzeMultipleDaysWeather() {
         // TODO: Create an array of WeatherData objects and implement a method to calculate the average temperature
+        WeatherData[] data = {
+           new WeatherData("2020/10/20", 30, 60),
+           new WeatherData("2000/10/29", 40, 50.9),
+           new WeatherData("2000/10/9", 30, 10)
+        };
+
+        double averageTemperature = calculateAverageTemperature(data);
+        System.out.println("Average Temperature is " + averageTemperature);
     }
 
     /**
@@ -125,7 +187,12 @@ public class Main {
      * This method takes an array of WeatherData objects and returns the average temperature.
      */
     public static double calculateAverageTemperature(WeatherData[] data) {
-        return 0;
+        double sum = 0;
+        for (WeatherData day: data){
+            sum += day.getTemperature();
+        }
+
+        return sum / data.length;
     }
 
     /**
@@ -139,7 +206,10 @@ public class Main {
      * - Print the average temperature from the CSV data to the console.
      */
     public static void analyzeWeatherDataFromCSV() {
-        // TODO: Implement the readWeatherDataFromCSV method and analyze the data
+        WeatherData[] CSVData = readWeatherDataFromCSV("weather_data.csv");
+        double averageTemp = calculateAverageTemperature(CSVData);
+
+        System.out.println("Average temp from CSV " +  averageTemp);
     }
 
     /**
@@ -148,7 +218,30 @@ public class Main {
      * This method reads data from a CSV file and returns an array of WeatherData objects.
      */
     public static WeatherData[] readWeatherDataFromCSV(String fileName) {
-        // TODO: Implement the logic to read from a CSV file
-        return null;
+        ArrayList<WeatherData> weatherDataList =  new ArrayList<>();
+
+        try(BufferedReader br = new BufferedReader(new FileReader(fileName))){
+            String line;
+            // Skip CSV header
+            br.readLine();
+
+            while ((line = br.readLine()) != null){
+                // split line into fields on the comma
+                String[] splitLine = line.split(",");
+
+                //Extract the values of each variables
+                String date = splitLine[0];
+                double temperature = Double.parseDouble(splitLine[1]); // Type conversion is happening her
+                double humidity = Double.parseDouble(splitLine[2]);
+
+                WeatherData weatherdata = new WeatherData(date, temperature, humidity);
+                weatherDataList.add(weatherdata);
+            }
+        }
+        catch (IOException e) {
+            System.out.println("An Error has occurred " + e.getMessage());
+        }
+
+        return weatherDataList.toArray(weatherDataList.toArray(new WeatherData[0]));
     }
 }
